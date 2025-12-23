@@ -235,6 +235,13 @@ export function GameRoom({ roomId, isPlayer1 }: GameRoomProps) {
                     : '😔 Вы проиграли!'}
               </div>
             )}
+          
+            {/* Save result button is shown when a winner exists */}
+            {room.winner && (
+              <div className="mt-2">
+                <Button className={`mr-2 ${theme.buttonPrimary}`} onClick={saveResult} size="sm">Сохранить результат</Button>
+              </div>
+            )}
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
