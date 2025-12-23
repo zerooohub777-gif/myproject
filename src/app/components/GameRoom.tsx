@@ -172,6 +172,42 @@ export function GameRoom({ roomId, isPlayer1 }: GameRoomProps) {
     }
   };
 
+  // Save room result to backend API
+  const saveResult = async () => {
+    if (!room || !room.winner) {
+      toast.error('Нет результата для сохранения');
+      return;
+    }
+
+    try {
+      // Prefer VITE_API_URL (set in .env or Render). Fallback to localhost for local dev.
+      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+      const url = baseUrl ? `${baseUrl.replace(/\/+$/, '')}/api/history` : `/api/history`;
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          winner: room.winner,
+          roomId: room.id,
+          player1: room.player1,
+          player2: room.player2,
+          timestamp: Date.now()
+        })
+      });
+
+      if (!response.ok) {
+        const text = await response.text();
+        throw new Error(text || 'Failed to save result');
+      }
+
+      toast.success('Результат сохранён');
+    } catch (err) {
+      console.error('Failed to save result:', err);
+      toast.error('Не удалось сохранить результат');
+    }
+  };
+
   if (loading) {
     return (
       <div className={`min-h-screen flex items-center justify-center bg-gradient-to-br ${theme.background}`}>
